@@ -1,722 +1,677 @@
--- -----------------------------------------
--- BATCH 1: SEMESTER 3 (3A, 3B, 3C, 3D)
--- clean SQL file for MySQL import
--- -----------------------------------------
-
-DROP DATABASE IF EXISTS timetable_db_batch1;
 CREATE DATABASE timetable_db_batch1;
 USE timetable_db_batch1;
-
--- -----------------------------------------
--- TABLES
--- -----------------------------------------
-
 CREATE TABLE semesters (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(10) UNIQUE NOT NULL
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(20) NOT NULL
 );
-
+CREATE TABLE rooms (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    room_name VARCHAR(50) NOT NULL
+);
+CREATE TABLE faculty (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(100) NOT NULL,
+    short_code VARCHAR(10)
+);
+CREATE TABLE courses (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    course_code VARCHAR(20) NOT NULL,
+    course_name VARCHAR(100) NOT NULL
+);
 CREATE TABLE sections (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    semester_id INT NOT NULL,
-    section_name VARCHAR(10) NOT NULL,
-    room VARCHAR(50),
-    UNIQUE(semester_id, section_name),
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    semester_id INT,
+    section_name CHAR(1),
+    location VARCHAR(50),
     FOREIGN KEY (semester_id) REFERENCES semesters(id)
 );
-
-CREATE TABLE courses (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    course_code VARCHAR(50),
-    course_name VARCHAR(200)
+CREATE TABLE course_offering (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    course_id INT,
+    semester_id INT,
+    section_id INT,
+    faculty_id INT,
+    FOREIGN KEY (course_id) REFERENCES courses(id),
+    FOREIGN KEY (semester_id) REFERENCES semesters(id),
+    FOREIGN KEY (section_id) REFERENCES sections(id),
+    FOREIGN KEY (faculty_id) REFERENCES faculty(id)
 );
-
-CREATE TABLE faculty (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    faculty_name VARCHAR(200),
-    short_code VARCHAR(20)
-);
-
 CREATE TABLE timetable (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    section_id INT NOT NULL,
-    day VARCHAR(20) NOT NULL,
-    start_time TIME NOT NULL,
-    end_time TIME NOT NULL,
-    slot INT NOT NULL,
-    subject VARCHAR(255),
-    course_code VARCHAR(50),
-    location VARCHAR(200),
-    FOREIGN KEY (section_id) REFERENCES sections(id)
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    semester_id INT,
+    section_id INT,
+    day VARCHAR(10),
+    start_time TIME,
+    end_time TIME,
+    course_offering_id INT,
+    course_id INT,
+    room_id INT,
+    course_name VARCHAR(100),
+    FOREIGN KEY (semester_id) REFERENCES semesters(id),
+    FOREIGN KEY (section_id) REFERENCES sections(id),
+    FOREIGN KEY (course_offering_id) REFERENCES course_offering(id),
+    FOREIGN KEY (course_id) REFERENCES courses(id),
+    FOREIGN KEY (room_id) REFERENCES rooms(id)
 );
+INSERT INTO semesters (id, name) VALUES
+(1,'3rd Sem'),
+(2,'5th Sem'),
+(3,'7th Sem');
+INSERT INTO rooms (id, room_name) VALUES
+(1,'LHC 301'),(2,'LHC 303'),(3,'LHC 304'),(4,'LHC 305'),
+(5,'CSE LAB1'),(6,'CSE LAB4'),(7,'LHC 206'),(8,'LHC 207'),
+(9,'LHC 208'),(10,'LHC 211'),(11,'CSE LAB2'),(12,'CSE LAB3'),
+(13,'ESB 125'),(14,'ESB 223'),(15,'PG LAB 1&2');
+INSERT INTO faculty (id, name, short_code) VALUES
+(1,'Dr S Ramprasad','RP'),
+(2,'Dr Manjula R Chougala','MRC'),
+(3,'Akshatha Kamath','AKK'),
+(4,'Dr S Rajarajeshwari','SRR'),
+(5,'Dr Geetha J','JGR'),
+(6,'Soumya CS','SCS'),
+(7,'Veena G S','VGS'),
+(8,'Uzma Sulthana','US'),
+(9,'Dr Parkavi A','APK'),
+(10,'Dr Chandrika Prasad','CP'),
+(11,'Dr S Suresh Babu','RSB'),
+(12,'Dr Akshata S Bhayyar','ASB'),
+(13,'Dr Sushma B','SB'),
+(14,'Mamatha A','MA'),
+(15,'Nandini S B','NSB'),
+(16,'Dr Bharathi M','BMC'),
+(17,'Dr Manidipa Pal','MDP'),
+(18,'Pradeep Kumar D','DPK'),
+(19,'Dr Seema S','SS'),
+(20,'Priya K','PK'),
+(21,'Dr Dayananda R B','DRB'),
+(22,'Jamuna S Murthy','JSM'),
+(23,'Dr Mallegowda','MG'),
+(24,'Dr Nagashree B','NB'),
+(25,'Harish ML','HML'),
+(26,'Vishwachetan D','VCD'),
+(27,'Brunda G','BG'),
+(28,'Dr Ganeshayya Shidaganti','GIS'),
+(29,'Dr Sangeetha J','SJ'),
+(30,'Dr Shilpa S Chaudhari','SSC'),
+(31,'Dr Addagada Lavanya','AL'),
+(32,'Dr B Suguna Rao','BSR'),
+(33,'TNR Kumar','TNR'),
+(34,'Dr Monica R Mundada','MRM'),
+(35,'Darshana A Naik','DN'),
+(36,'Dr Sangeetha V','SV'),
+(37,'NON-TEACHING ACTIVITY','NTA');
+INSERT INTO courses (id, course_code, course_name) VALUES
+(1,'CS31','MATHS'),
+(2,'CS32','DD&CO'),
+(3,'CS33','DS'),
+(4,'CS34','OOP'),
+(5,'CS35','DMS'),
+(6,'CSL36','DS LAB'),
+(7,'CSL37','OOP LAB'),
+(8,'UHV38','UHV'),
+(9,'CSAEC310','AEC (CSE LAB1)'),
+(10,'CS31_TUT','MATHS TUTORIAL'),
+(11,'CS35_TUT','DMS TUTORIAL'),
+(12,'CS32_LAB','DD&CO LAB'),
+(13,'CS33_LAB','DS LAB (CSE LAB1)'),
+(14,'CS51','SE&M'),
+(15,'CS52','AI & ML'),
+(16,'CS53','DBS'),
+(17,'CS54','OS'),
+(18,'CSE555','CNS'),
+(19,'CSE551','SP'),
+(20,'CSL56','DBS LAB'),
+(21,'CSL57','FSD LAB'),
+(22,'AL58','RM & IPR'),
+(23,'CSAEC10','AEC - GIT'),
+(24,'HS510','EVS'),
+(25,'CS71','CD'),
+(26,'CS72','MAP'),
+(27,'CSE734','SAN'),
+(28,'CS0E10','BIG DATA'),
+(29,'CSL74','MICROSERVICES LAB'),
+(30,'CSL75','SKILL ENHANCEMENT LAB'),
+(31,'CSGENAI','Generative AI Lab'),
+(32,'IND1','Industry Talk'),
+(33,'PRC1','Proctor Meeting'),
+(34,'PD1','Partial Delivery'),
+(35,'ITLK','INDUSTRY TALK'),
+(36,'PRCM','PROCTOR MEETING'),
+(37,'PDEL','PARTIAL DELIVERY'),
+(38,'CSL52_LAB','AIML LAB'),
+(39,'CS53_TUT','DBS TUTORIAL'),
+(40,'OE','OPEN ELECTIVE');
+INSERT INTO sections (id, semester_id, section_name, location) VALUES
+(1,1,'A','LHC 301'),
+(2,1,'B','LHC 303'),
+(3,1,'C','LHC 304'),
+(4,1,'D','LHC 305'),
+(5,2,'A','LHC 206'),
+(6,2,'B','LHC 207'),
+(7,2,'C','LHC 208'),
+(8,2,'D','LHC 211'),
+(9,3,'A','ESB 125'),
+(10,3,'B','ESB 223');
+INSERT INTO course_offering (id, course_id, semester_id, section_id, faculty_id) VALUES
+(1,1,1,1,1),
+(2,2,1,1,2),
+(3,3,1,1,3),
+(4,4,1,1,4),
+(5,5,1,1,5),
+(12,8,1,1,9),
+(13,9,1,1,10),
+(14,10,1,1,1),
+(15,11,1,1,5),
+(16,1,1,2,11),
+(17,2,1,2,12),
+(18,3,1,2,13),
+(19,4,1,2,14),
+(20,5,1,2,6),
+(21,6,1,2,13),
+(22,6,1,2,15),
+(23,6,1,2,7),
+(24,7,1,2,14),
+(25,7,1,2,18),
+(26,7,1,2,20),
+(27,8,1,2,7),
+(28,9,1,2,2),
+(29,12,1,2,12),
+(30,13,1,2,13),
+(31,10,1,2,11),
+(32,11,1,2,6),
+(33,1,1,3,16),
+(34,2,1,3,2),
+(35,3,1,3,29),
+(36,4,1,3,8),
+(37,5,1,3,14),
+(38,6,1,3,29),
+(39,6,1,3,15),
+(40,6,1,3,6),
+(41,7,1,3,8),
+(42,7,1,3,14),
+(43,7,1,3,10),
+(44,8,1,3,23),
+(45,9,1,3,10),
+(46,12,1,3,2),
+(47,13,1,3,29),
+(48,10,1,3,16),
+(49,11,1,3,14),
+(50,1,1,4,17),
+(51,2,1,4,2),
+(52,3,1,4,3),
+(53,4,1,4,4),
+(54,5,1,4,19),
+(58,7,1,4,4),
+(59,7,1,4,8),
+(60,7,1,4,2),
+(61,8,1,4,9),
+(62,9,1,4,10),
+(63,12,1,4,10),
+(64,13,1,4,10),
+(65,10,1,4,17),
+(66,11,1,4,19),
+(67,1,1,4,17),
+(68,6,1,4,18),
+(69,6,1,4,14),
+(70,6,1,4,15),
+(71,6,1,1,3),
+(72,6,1,1,6),
+(73,6,1,1,7),
+(77,7,1,1,4),
+(78,7,1,1,8),
+(79,7,1,1,2),
+(81,12,1,1,2),
+(82,13,1,1,3),
+(83,13,1,1,6),
+(84,13,1,1,7),
+(85,7,1,1,4),
+(86,7,1,1,8),
+(87,7,1,1,2),
+(88,18,2,5,15),
+(89,18,2,6,36),
+(90,18,2,7,6),
+(91,19,2,8,30),
+(92,32,2,8,37),
+(93,32,2,7,37),
+(94,32,2,6,37),
+(95,32,2,5,37),
+(99,33,2,8,37),
+(100,33,2,7,37),
+(101,33,2,6,37),
+(106,34,2,8,37),
+(107,34,2,7,37),
+(108,34,2,6,37),
+(109,34,2,5,37),
+(113,14,2,5,35),
+(114,14,2,6,33),
+(115,14,2,7,18),
+(116,14,2,8,9),
+(117,15,2,5,4),
+(118,15,2,6,22),
+(119,15,2,7,29),
+(120,15,2,8,22),
+(121,16,2,5,13),
+(122,16,2,6,21),
+(123,16,2,7,3),
+(124,16,2,8,19),
+(125,17,2,5,36),
+(126,17,2,6,9),
+(127,17,2,7,35),
+(128,17,2,8,10),
+(129,20,2,5,13),
+(130,20,2,5,21),
+(131,20,2,5,27),
+(132,20,2,6,21),
+(133,20,2,6,2),
+(134,20,2,6,8),
+(135,20,2,7,3),
+(136,20,2,7,13),
+(137,20,2,7,10),
+(138,20,2,8,20),
+(139,20,2,8,3),
+(140,20,2,8,27),
+(141,20,2,8,19),
+(142,21,2,5,12),
+(143,21,2,5,23),
+(144,21,2,5,22),
+(145,21,2,6,5),
+(146,21,2,6,12),
+(147,21,2,7,26),
+(148,21,2,7,27),
+(149,21,2,7,15),
+(150,21,2,8,23),
+(151,21,2,8,8),
+(152,21,2,8,35),
+(153,22,2,5,33),
+(154,22,2,6,20),
+(155,22,2,7,7),
+(156,22,2,8,20),
+(157,23,2,5,27),
+(158,23,2,6,8),
+(159,23,2,7,27),
+(160,23,2,8,8),
+(161,24,2,5,32),
+(162,24,2,6,24),
+(163,24,2,7,31),
+(164,24,2,8,25),
+(165,35,2,5,35),
+(166,35,2,6,22),
+(167,35,2,7,18),
+(168,35,2,8,9),
+(169,36,2,5,35),
+(170,36,2,6,22),
+(171,36,2,7,18),
+(172,36,2,8,9),
+(173,37,2,5,35),
+(174,37,2,6,22),
+(175,37,2,7,18),
+(176,37,2,8,9),
+(177,38,2,5,4),
+(178,38,2,6,22),
+(179,38,2,7,26),
+(180,38,2,7,27),
+(181,38,2,7,15),
+(182,39,2,8,19),
+(183,39,2,7,3),
+(184,39,2,6,21),
+(185,33,2,5,13),
+(186,38,2,7,29),
+(187,25,3,9,26),
+(188,26,3,9,23),
+(189,27,3,9,27),
+(190,28,3,9,28),
+(191,29,3,9,5),
+(192,30,3,9,29),
+(193,25,3,10,26),
+(194,26,3,10,23),
+(195,27,3,10,27),
+(196,28,3,10,28),
+(197,29,3,10,5),
+(198,30,3,10,26),
+(246,40,3,9,1),
+(247,35,3,9,1),
+(258,40,3,10,1),
+(259,35,3,10,1),
+(265,12,1,3,12),
+(266,2,1,4,12),
+(267,12,1,4,12),
+(268,9,1,4,14);
+
+
+INSERT INTO timetable
+(id, semester_id, section_id, day, start_time, end_time,
+ course_offering_id, course_id, room_id, course_name)
+VALUES
+-- ================= SECTION 2 =================
+(42,1,2,'Monday','09:00:00','09:55:00',17,12,6,'DD&CO LAB'),
+(43,1,2,'Monday','09:55:00','10:50:00',17,12,6,'DD&CO LAB'),
+(44,1,2,'Monday','11:05:00','12:00:00',19,4,2,'OOP'),
+(45,1,2,'Monday','12:00:00','12:55:00',18,3,2,'DS'),
+(46,1,2,'Monday','13:45:00','14:40:00',16,1,2,'MATHS'),
+(47,1,2,'Tuesday','09:00:00','09:55:00',20,5,2,'DMS'),
+(48,1,2,'Tuesday','09:55:00','10:50:00',31,10,2,'MATHS TUTORIAL'),
+(49,1,2,'Tuesday','11:05:00','12:00:00',31,10,2,'MATHS TUTORIAL'),
+(50,1,2,'Tuesday','12:00:00','12:55:00',17,12,6,'DD&CO LAB'),
+(51,1,2,'Tuesday','13:45:00','14:40:00',18,3,2,'DS'),
+(52,1,2,'Tuesday','14:40:00','15:35:00',28,9,5,'AEC (CSE LAB1)'),
+(53,1,2,'Wednesday','09:00:00','09:55:00',18,13,5,'DS LAB'),
+(54,1,2,'Wednesday','09:55:00','10:50:00',18,13,5,'DS LAB'),
+(55,1,2,'Wednesday','11:05:00','12:00:00',27,8,2,'UHV'),
+(56,1,2,'Wednesday','12:00:00','12:55:00',19,4,2,'OOP'),
+(57,1,2,'Wednesday','13:45:00','14:40:00',16,1,2,'MATHS'),
+(58,1,2,'Wednesday','14:40:00','15:35:00',17,2,2,'DD&CO'),
+(59,1,2,'Thursday','09:00:00','09:55:00',16,1,2,'MATHS'),
+(60,1,2,'Thursday','09:55:00','10:50:00',20,5,2,'DMS'),
+(61,1,2,'Thursday','11:05:00','12:00:00',24,7,6,'OOP LAB'),
+(62,1,2,'Thursday','11:05:00','12:00:00',25,7,6,'OOP LAB'),
+(63,1,2,'Thursday','11:05:00','12:00:00',26,7,6,'OOP LAB'),
+(64,1,2,'Thursday','12:00:00','12:55:00',24,7,6,'OOP LAB'),
+(65,1,2,'Thursday','12:00:00','12:55:00',25,7,6,'OOP LAB'),
+(66,1,2,'Thursday','12:00:00','12:55:00',26,7,6,'OOP LAB'),
+(67,1,2,'Friday','09:00:00','09:55:00',19,4,2,'OOP'),
+(68,1,2,'Friday','09:55:00','10:50:00',17,2,2,'DD&CO'),
+(69,1,2,'Friday','11:05:00','12:00:00',18,3,2,'DS'),
+(70,1,2,'Friday','12:00:00','12:55:00',27,8,2,'UHV'),
+(75,1,2,'Saturday','09:00:00','09:55:00',32,11,2,'DMS TUTORIAL'),
+(76,1,2,'Saturday','09:55:00','10:50:00',32,11,2,'DMS TUTORIAL'),
+
+-- ================= SECTION 3 =================
+(77,1,3,'Monday','09:00:00','09:55:00',36,4,3,'OOP'),
+(78,1,3,'Monday','09:55:00','10:50:00',35,3,3,'DS'),
+(79,1,3,'Monday','11:05:00','12:00:00',34,2,3,'DD&CO'),
+(80,1,3,'Monday','12:00:00','12:55:00',33,1,3,'MATHS'),
+(81,1,3,'Tuesday','09:00:00','09:55:00',44,8,3,'UHV'),
+(82,1,3,'Tuesday','09:55:00','10:50:00',34,2,3,'DD&CO'),
+(83,1,3,'Tuesday','11:05:00','12:00:00',41,7,6,'OOP LAB'),
+(84,1,3,'Tuesday','11:05:00','12:00:00',42,7,6,'OOP LAB'),
+(85,1,3,'Tuesday','11:05:00','12:00:00',43,7,6,'OOP LAB'),
+(86,1,3,'Tuesday','12:00:00','12:55:00',41,7,6,'OOP LAB'),
+(87,1,3,'Tuesday','12:00:00','12:55:00',42,7,6,'OOP LAB'),
+(88,1,3,'Tuesday','12:00:00','12:55:00',43,7,6,'OOP LAB'),
+(89,1,3,'Tuesday','13:45:00','14:40:00',45,9,11,'AEC (CSE LAB2)'),
+(90,1,3,'Tuesday','14:40:00','15:35:00',36,4,3,'OOP'),
+
+-- extra labs / corrections
+(479,1,3,'Wednesday','12:00:00','12:55:00',46,12,6,'DD&CO LAB'),
+(480,1,3,'Wednesday','12:55:00','13:45:00',46,12,6,'DD&CO LAB'),
+(485,1,3,'Wednesday','12:00:00','12:55:00',46,12,6,'DD&CO LAB'),
+(486,1,3,'Wednesday','12:55:00','13:45:00',46,12,6,'DD&CO LAB'),
+(490,1,3,'Wednesday','12:00:00','12:55:00',46,12,6,'DD&CO LAB'),
+(491,1,3,'Wednesday','12:55:00','13:45:00',46,12,6,'DD&CO LAB'),
+(495,1,3,'Wednesday','12:00:00','12:55:00',265,12,6,'DD&CO LAB'),
+(496,1,3,'Wednesday','12:55:00','13:45:00',265,12,6,'DD&CO LAB'),
+
+-- ================= SECTION 4 =================
+(143,1,4,'Monday','09:00:00','09:55:00',52,3,4,'DS'),
+(144,1,4,'Monday','09:55:00','10:50:00',53,4,4,'OOP'),
+(145,1,4,'Monday','11:05:00','12:00:00',54,5,4,'DMS'),
+(146,1,4,'Monday','12:00:00','12:55:00',51,2,4,'DD&CO'),
+(147,1,4,'Monday','13:45:00','14:40:00',50,1,4,'MATHS'),
+(148,1,4,'Monday','14:40:00','15:35:00',62,9,5,'AEC (CSE LAB1)'),
+
+(172,1,4,'Saturday','09:00:00','09:55:00',51,12,6,'DD&CO LAB'),
+(173,1,4,'Saturday','09:55:00','10:50:00',51,12,6,'DD&CO LAB'),
+
+(497,1,4,'Thursday','09:00:00','09:55:00',266,2,4,'DD&CO'),
+(498,1,4,'Saturday','09:00:00','09:55:00',267,12,6,'DD&CO LAB'),
+(499,1,4,'Saturday','09:55:00','10:50:00',267,12,6,'DD&CO LAB'),
+(500,1,4,'Monday','14:40:00','15:35:00',268,9,5,'AEC (CSE LAB1)'),
+
+-- ================= SECTION 1 =================
+(174,1,1,'Monday','09:00:00','09:55:00',2,2,1,'DD&CO'),
+(175,1,1,'Monday','09:55:00','10:50:00',5,5,1,'DMS'),
+(176,1,1,'Monday','11:05:00','12:00:00',1,1,1,'MATHS'),
+(177,1,1,'Monday','12:00:00','12:55:00',3,3,1,'DS'),
+(184,1,1,'Tuesday','09:00:00','09:55:00',14,10,1,'MATHS TUTORIAL'),
+(185,1,1,'Tuesday','09:55:00','10:50:00',14,10,1,'MATHS TUTORIAL'),
+(192,1,1,'Tuesday','13:45:00','14:40:00',12,8,1,'UHV'),
+(193,1,1,'Wednesday','09:00:00','09:55:00',15,11,1,'DMS TUTORIAL'),
+(194,1,1,'Wednesday','09:55:00','10:50:00',15,11,1,'DMS TUTORIAL'),
+(195,1,1,'Wednesday','11:05:00','12:00:00',4,4,1,'OOP'),
+(196,1,1,'Wednesday','12:00:00','12:55:00',12,8,1,'UHV'),
+(197,1,1,'Wednesday','13:45:00','14:40:00',1,1,1,'MATHS'),
+(198,1,1,'Wednesday','14:40:00','15:35:00',2,2,1,'DD&CO'),
+(199,1,1,'Thursday','09:00:00','09:55:00',4,4,1,'OOP'),
+(200,1,1,'Thursday','09:55:00','10:50:00',5,5,1,'DMS'),
+(201,1,1,'Thursday','11:05:00','12:00:00',2,2,1,'DD&CO'),
+(202,1,1,'Thursday','12:00:00','12:55:00',1,1,1,'MATHS'),
+(203,1,1,'Friday','09:00:00','09:55:00',3,3,1,'DS'),
+(204,1,1,'Friday','09:55:00','10:50:00',4,4,1,'OOP'),
+(205,1,1,'Friday','11:05:00','12:00:00',81,12,6,'DD&CO LAB'),
+(206,1,1,'Friday','12:00:00','12:55:00',81,12,6,'DD&CO LAB'),
+(207,1,1,'Saturday','09:00:00','09:55:00',13,9,5,'AEC (CSE LAB1)'),
+(208,1,1,'Saturday','09:55:00','10:50:00',3,3,1,'DS');
+
+
+INSERT INTO timetable
+(id, semester_id, section_id, day, start_time, end_time,
+ course_offering_id, course_id, room_id, course_name)
+VALUES
+-- ================= SECTION 5 =================
+(209,2,5,'Monday','09:00:00','09:55:00',125,17,7,'OS'),
+(210,2,5,'Monday','09:55:00','10:50:00',117,15,11,'AI & ML'),
+(211,2,5,'Monday','11:05:00','12:00:00',88,18,7,'CNS'),
+(212,2,5,'Monday','12:00:00','12:55:00',113,14,7,'SE & M'),
+(213,2,5,'Monday','13:45:00','14:40:00',142,21,12,'FSD LAB'),
+(214,2,5,'Monday','14:40:00','15:35:00',142,21,12,'FSD LAB'),
+(215,2,5,'Monday','15:35:00','16:30:00',161,24,7,'EVS'),
+(216,2,5,'Tuesday','09:00:00','09:55:00',113,14,7,'SE & M'),
+(217,2,5,'Tuesday','09:55:00','10:50:00',125,17,7,'OS'),
+(218,2,5,'Tuesday','11:05:00','12:00:00',129,20,11,'DBS LAB'),
+(219,2,5,'Tuesday','12:00:00','12:55:00',129,20,11,'DBS LAB'),
+(220,2,5,'Tuesday','13:45:00','14:40:00',88,18,7,'CNS'),
+(221,2,5,'Tuesday','14:40:00','15:35:00',153,22,7,'RM & IPR'),
+(222,2,5,'Tuesday','15:35:00','16:30:00',165,35,7,'INDUSTRY TALK'),
+(223,2,5,'Wednesday','09:00:00','09:55:00',125,17,7,'OS'),
+(224,2,5,'Wednesday','09:55:00','10:50:00',113,14,7,'SE & M'),
+(225,2,5,'Wednesday','11:05:00','12:00:00',88,18,7,'CNS'),
+(226,2,5,'Wednesday','12:00:00','12:55:00',157,23,11,'AEC - GIT'),
+(227,2,5,'Wednesday','13:45:00','14:40:00',185,39,7,'DBS TUTORIAL'),
+(228,2,5,'Wednesday','14:40:00','15:35:00',185,39,7,'DBS TUTORIAL'),
+(229,2,5,'Wednesday','15:35:00','16:30:00',165,35,11,'INDUSTRY TALK'),
+(230,2,5,'Thursday','09:00:00','09:55:00',121,16,7,'DBS'),
+(231,2,5,'Thursday','09:55:00','10:50:00',125,17,7,'OS'),
+(232,2,5,'Thursday','11:05:00','12:00:00',153,22,7,'RM & IPR'),
+(233,2,5,'Thursday','12:00:00','12:55:00',117,15,11,'AI & ML'),
+(234,2,5,'Thursday','13:45:00','14:40:00',165,35,7,'INDUSTRY TALK'),
+(235,2,5,'Friday','09:00:00','09:55:00',121,16,7,'DBS'),
+(236,2,5,'Friday','09:55:00','10:50:00',153,22,7,'RM & IPR'),
+(237,2,5,'Friday','11:05:00','12:00:00',177,38,11,'AIML LAB'),
+(238,2,5,'Friday','12:00:00','12:55:00',177,38,11,'AIML LAB'),
+(239,2,5,'Friday','13:45:00','14:40:00',169,36,7,'PROCTOR MEETING'),
+(240,2,5,'Saturday','09:00:00','09:55:00',173,37,7,'PARTIAL DELIVERY'),
+(241,2,5,'Saturday','09:55:00','10:50:00',173,37,7,'PARTIAL DELIVERY'),
+(242,2,5,'Saturday','11:05:00','12:00:00',165,35,7,'INDUSTRY TALK'),
+
+-- ================= SECTION 6 =================
+(243,2,6,'Monday','09:00:00','09:55:00',118,15,8,'AI & ML'),
+(244,2,6,'Monday','09:55:00','10:50:00',114,14,8,'SE & M'),
+(245,2,6,'Monday','11:05:00','12:00:00',89,18,8,'CNS'),
+(246,2,6,'Monday','12:00:00','12:55:00',126,17,8,'OS'),
+(247,2,6,'Monday','13:45:00','14:40:00',39,39,8,'DBS TUTORIAL'),
+(248,2,6,'Monday','14:40:00','15:35:00',39,39,8,'DBS TUTORIAL'),
+(249,2,6,'Monday','15:35:00','16:30:00',162,24,8,'EVS'),
+(250,2,6,'Tuesday','09:00:00','09:55:00',122,16,11,'DBS LAB'),
+(251,2,6,'Tuesday','09:55:00','10:50:00',154,22,8,'RM & IPR'),
+(252,2,6,'Tuesday','11:05:00','12:00:00',114,14,8,'SE & M'),
+(253,2,6,'Tuesday','12:00:00','12:55:00',118,15,8,'AI & ML'),
+(254,2,6,'Tuesday','13:45:00','14:40:00',166,35,8,'INDUSTRY TALK'),
+(255,2,6,'Wednesday','09:00:00','09:55:00',114,14,8,'SE & M'),
+(256,2,6,'Wednesday','09:55:00','10:50:00',126,17,8,'OS'),
+(257,2,6,'Wednesday','11:05:00','12:00:00',89,18,8,'CNS'),
+(258,2,6,'Wednesday','12:00:00','12:55:00',154,22,8,'RM & IPR'),
+(259,2,6,'Wednesday','13:45:00','14:40:00',158,23,11,'AEC - GIT'),
+(260,2,6,'Wednesday','14:40:00','15:35:00',178,38,11,'AIML LAB'),
+(343,2,6,'Wednesday','15:35:00','16:30:00',178,38,11,'AIML LAB'),
+(261,2,6,'Thursday','09:00:00','09:55:00',126,17,8,'OS'),
+(262,2,6,'Thursday','09:55:00','10:50:00',122,16,8,'DBS'),
+(263,2,6,'Thursday','11:05:00','12:00:00',145,21,12,'FSD LAB'),
+(264,2,6,'Thursday','12:00:00','12:55:00',145,21,12,'FSD LAB'),
+(265,2,6,'Thursday','13:45:00','14:40:00',166,35,8,'INDUSTRY TALK'),
+(266,2,6,'Friday','09:00:00','09:55:00',132,20,11,'DBS LAB'),
+(267,2,6,'Friday','09:55:00','10:50:00',132,20,11,'DBS LAB'),
+(268,2,6,'Friday','11:05:00','12:00:00',126,17,8,'OS'),
+(269,2,6,'Friday','12:00:00','12:55:00',154,22,8,'RM & IPR'),
+(270,2,6,'Friday','13:45:00','14:40:00',170,36,8,'PROCTOR MEETING'),
+(271,2,6,'Saturday','09:00:00','09:55:00',174,37,8,'PARTIAL DELIVERY'),
+(272,2,6,'Saturday','09:55:00','10:50:00',174,37,8,'PARTIAL DELIVERY'),
+(273,2,6,'Saturday','11:05:00','12:00:00',166,35,8,'INDUSTRY TALK'),
+
+-- ================= SECTION 7 =================
+(274,2,7,'Monday','09:00:00','09:55:00',135,20,11,'DBS LAB'),
+(275,2,7,'Monday','09:55:00','10:50:00',135,20,11,'DBS LAB'),
+(276,2,7,'Monday','11:05:00','12:00:00',90,18,9,'CNS'),
+(277,2,7,'Monday','12:00:00','12:55:00',115,14,9,'SE & M'),
+(278,2,7,'Monday','13:45:00','14:40:00',119,15,11,'AI & ML'),
+(279,2,7,'Monday','14:40:00','15:35:00',127,17,9,'OS'),
+(280,2,7,'Monday','15:35:00','16:30:00',163,24,9,'EVS'),
+(281,2,7,'Tuesday','09:00:00','09:55:00',123,16,9,'DBS'),
+(282,2,7,'Tuesday','09:55:00','10:50:00',155,22,9,'RM & IPR'),
+(283,2,7,'Tuesday','11:05:00','12:00:00',127,17,9,'OS'),
+(284,2,7,'Tuesday','12:00:00','12:55:00',115,14,9,'SE & M'),
+(285,2,7,'Tuesday','13:45:00','14:40:00',90,18,9,'CNS'),
+(286,2,7,'Tuesday','14:40:00','15:35:00',159,23,12,'AEC - GIT'),
+(345,2,7,'Tuesday','15:35:00','16:30:00',167,35,9,'INDUSTRY TALK'),
+(287,2,7,'Wednesday','09:00:00','09:55:00',119,15,9,'AI & ML'),
+(288,2,7,'Wednesday','09:55:00','10:50:00',123,16,9,'DBS'),
+(289,2,7,'Wednesday','11:05:00','12:00:00',90,18,9,'CNS'),
+(290,2,7,'Wednesday','12:00:00','12:55:00',127,17,9,'OS'),
+(291,2,7,'Wednesday','13:45:00','14:40:00',167,35,9,'INDUSTRY TALK'),
+(292,2,7,'Wednesday','14:40:00','15:35:00',167,35,9,'INDUSTRY TALK'),
+(344,2,7,'Wednesday','15:35:00','16:30:00',167,35,9,'INDUSTRY TALK'),
+(293,2,7,'Thursday','09:00:00','09:55:00',115,14,9,'SE & M'),
+(294,2,7,'Thursday','09:55:00','10:50:00',155,22,9,'RM & IPR'),
+(295,2,7,'Thursday','11:05:00','12:00:00',183,39,9,'DBS TUTORIAL'),
+(296,2,7,'Thursday','12:00:00','12:55:00',183,39,9,'DBS TUTORIAL'),
+(297,2,7,'Thursday','13:45:00','14:40:00',147,21,12,'FSD LAB'),
+(298,2,7,'Thursday','14:40:00','15:35:00',147,21,12,'FSD LAB'),
+(299,2,7,'Thursday','15:35:00','16:30:00',167,35,9,'INDUSTRY TALK'),
+(300,2,7,'Friday','09:00:00','09:55:00',127,17,9,'OS'),
+(301,2,7,'Friday','09:55:00','10:50:00',155,22,9,'RM & IPR'),
+(302,2,7,'Friday','11:05:00','12:00:00',186,38,5,'AIML LAB'),
+(303,2,7,'Friday','12:00:00','12:55:00',186,38,5,'AIML LAB'),
+(304,2,7,'Friday','13:45:00','14:40:00',171,36,9,'PROCTOR MEETING'),
+(305,2,7,'Saturday','09:00:00','09:55:00',175,37,9,'PARTIAL DELIVERY'),
+(306,2,7,'Saturday','09:55:00','10:50:00',175,37,9,'PARTIAL DELIVERY'),
+(307,2,7,'Saturday','11:05:00','12:00:00',167,35,9,'INDUSTRY TALK'),
+
+-- ================= SECTION 8 =================
+(346,2,8,'Monday','09:00:00','09:55:00',156,22,10,'RM&IPR'),
+(347,2,8,'Monday','09:55:00','10:50:00',116,14,10,'SE&M'),
+(348,2,8,'Monday','11:05:00','12:00:00',91,19,10,'SP'),
+(349,2,8,'Monday','12:00:00','12:55:00',128,17,10,'OS'),
+(350,2,8,'Monday','13:45:00','14:40:00',138,20,11,'DBS LAB'),
+(351,2,8,'Monday','14:40:00','15:35:00',138,20,11,'DBS LAB'),
+(352,2,8,'Monday','15:35:00','16:30:00',168,35,10,'INDUSTRY TALK'),
+(353,2,8,'Tuesday','09:00:00','09:55:00',120,15,10,'AI & ML'),
+(354,2,8,'Tuesday','09:55:00','10:50:00',128,17,10,'OS'),
+(355,2,8,'Tuesday','11:05:00','12:00:00',116,14,10,'SE&M'),
+(356,2,8,'Tuesday','12:00:00','12:55:00',156,22,10,'RM&IPR'),
+(357,2,8,'Tuesday','13:45:00','14:40:00',91,19,10,'SP'),
+(358,2,8,'Tuesday','14:40:00','15:35:00',160,23,12,'AEC - GIT'),
+(359,2,8,'Tuesday','15:35:00','16:30:00',168,35,10,'INDUSTRY TALK'),
+(360,2,8,'Wednesday','09:00:00','09:55:00',124,16,10,'DBS'),
+(361,2,8,'Wednesday','09:55:00','10:50:00',120,15,10,'AI & ML'),
+(362,2,8,'Wednesday','11:05:00','12:00:00',91,19,10,'SP'),
+(363,2,8,'Wednesday','12:00:00','12:55:00',160,23,12,'AEC - GIT'),
+(364,2,8,'Wednesday','13:45:00','14:40:00',128,17,10,'OS'),
+(365,2,8,'Wednesday','14:40:00','15:35:00',168,35,10,'INDUSTRY TALK'),
+(366,2,8,'Wednesday','15:35:00','16:30:00',168,35,10,'INDUSTRY TALK'),
+(328,2,8,'Thursday','09:00:00','09:55:00',128,17,10,'OS'),
+(329,2,8,'Thursday','09:55:00','10:50:00',124,16,10,'DBS'),
+(330,2,8,'Thursday','11:05:00','12:00:00',120,15,11,'AI & ML'),
+(331,2,8,'Thursday','12:00:00','12:55:00',120,15,11,'AI & ML'),
+(332,2,8,'Thursday','13:45:00','14:40:00',150,21,6,'FSD LAB'),
+(333,2,8,'Thursday','14:40:00','15:35:00',150,21,6,'FSD LAB'),
+(334,2,8,'Thursday','15:35:00','16:30:00',168,35,10,'INDUSTRY TALK'),
+(335,2,8,'Friday','09:00:00','09:55:00',116,14,10,'SE & M'),
+(336,2,8,'Friday','09:55:00','10:50:00',156,22,10,'RM & IPR'),
+(337,2,8,'Friday','11:05:00','12:00:00',182,39,10,'DBS TUTORIAL'),
+(338,2,8,'Friday','12:00:00','12:55:00',182,39,10,'DBS TUTORIAL'),
+(339,2,8,'Friday','13:45:00','14:40:00',172,36,10,'PROCTOR MEETING'),
+(340,2,8,'Saturday','09:00:00','09:55:00',176,37,10,'PARTIAL DELIVERY'),
+(341,2,8,'Saturday','09:55:00','10:50:00',176,37,10,'PARTIAL DELIVERY'),
+(342,2,8,'Saturday','11:05:00','12:00:00',168,35,10,'INDUSTRY TALK');
+INSERT INTO timetable
+(id, semester_id, section_id, day, start_time, end_time,
+ course_offering_id, course_id, room_id, course_name)
+VALUES
+-- ================= SECTION 9 =================
+(381,3,9,'Monday','09:00:00','09:55:00',188,26,13,'MAP'),
+(382,3,9,'Monday','09:55:00','10:50:00',189,27,13,'SAN'),
+(383,3,9,'Monday','11:05:00','12:00:00',191,29,13,'MICROSERVICES LAB'),
+(384,3,9,'Monday','12:00:00','12:55:00',191,29,13,'MICROSERVICES LAB'),
+(385,3,9,'Monday','13:45:00','14:40:00',246,40,13,'OPEN ELECTIVE'),
+(386,3,9,'Monday','14:40:00','15:35:00',187,25,13,'CD'),
+(387,3,9,'Monday','15:35:00','16:30:00',247,35,13,'INDUSTRY TALK'),
+
+(388,3,9,'Monday','09:00:00','09:55:00',188,26,13,'MAP'),
+(389,3,9,'Monday','09:55:00','10:50:00',189,27,13,'SAN'),
+(390,3,9,'Monday','11:05:00','12:00:00',191,29,13,'MICROSERVICES LAB'),
+(391,3,9,'Monday','12:00:00','12:55:00',191,29,13,'MICROSERVICES LAB'),
+(392,3,9,'Monday','13:45:00','14:40:00',246,40,13,'OPEN ELECTIVE'),
+(393,3,9,'Monday','14:40:00','15:35:00',187,25,13,'CD'),
+(394,3,9,'Monday','15:35:00','16:30:00',247,35,13,'INDUSTRY TALK'),
+
+(395,3,9,'Tuesday','09:00:00','09:55:00',192,30,6,'SKILL ENHANCEMENT LAB'),
+(396,3,9,'Tuesday','09:55:00','10:50:00',192,30,6,'SKILL ENHANCEMENT LAB'),
+(397,3,9,'Tuesday','11:05:00','12:00:00',188,26,11,'MAP TUTORIAL'),
+(398,3,9,'Tuesday','12:00:00','12:55:00',188,26,11,'MAP TUTORIAL'),
+(399,3,9,'Tuesday','13:45:00','14:40:00',246,40,13,'OPEN ELECTIVE'),
+(400,3,9,'Tuesday','14:40:00','15:35:00',187,25,13,'CD'),
+(401,3,9,'Tuesday','15:35:00','16:30:00',247,35,13,'INDUSTRY TALK'),
+
+(402,3,9,'Wednesday','09:00:00','09:55:00',187,25,11,'CD LAB'),
+(403,3,9,'Wednesday','09:55:00','10:50:00',187,25,11,'CD LAB'),
+(404,3,9,'Wednesday','11:05:00','12:00:00',192,30,12,'SKILL ENHANCEMENT LAB'),
+(405,3,9,'Wednesday','12:00:00','12:55:00',192,30,12,'SKILL ENHANCEMENT LAB'),
+(406,3,9,'Wednesday','13:45:00','14:40:00',246,40,13,'OPEN ELECTIVE'),
+(407,3,9,'Wednesday','14:40:00','15:35:00',247,35,13,'INDUSTRY TALK'),
+(408,3,9,'Wednesday','15:35:00','16:30:00',247,35,13,'INDUSTRY TALK'),
+
+(409,3,9,'Thursday','09:00:00','09:55:00',189,27,13,'SAN'),
+(410,3,9,'Thursday','09:55:00','10:50:00',188,26,13,'MAP'),
+(411,3,9,'Thursday','11:05:00','12:00:00',189,27,13,'SAN'),
+(412,3,9,'Thursday','12:00:00','12:55:00',187,25,13,'CD'),
+(413,3,9,'Thursday','13:45:00','14:40:00',247,35,13,'INDUSTRY TALK'),
+(414,3,9,'Thursday','14:40:00','15:35:00',247,35,13,'INDUSTRY TALK'),
+(415,3,9,'Thursday','15:35:00','16:30:00',247,35,13,'INDUSTRY TALK'),
+
+-- ================= SECTION 10 =================
+(451,3,10,'Monday','09:00:00','09:55:00',198,30,12,'SKILL ENH TUT'),
+(452,3,10,'Monday','09:55:00','10:50:00',198,30,12,'SKILL ENH TUT'),
+(453,3,10,'Monday','11:05:00','12:00:00',194,26,14,'MAP'),
+(454,3,10,'Monday','12:00:00','12:55:00',193,25,14,'CD'),
+(455,3,10,'Monday','13:45:00','14:40:00',258,40,14,'OE'),
+(456,3,10,'Monday','14:40:00','15:35:00',259,35,14,'INDUSTRY TALK'),
+(457,3,10,'Monday','15:35:00','16:30:00',259,35,14,'INDUSTRY TALK'),
+
+(458,3,10,'Tuesday','09:00:00','09:55:00',197,29,14,'MICRO LAB'),
+(459,3,10,'Tuesday','09:55:00','10:50:00',197,29,14,'MICRO LAB'),
+(460,3,10,'Tuesday','11:05:00','12:00:00',195,27,14,'SAN'),
+(461,3,10,'Tuesday','12:00:00','12:55:00',193,25,14,'CD'),
+(462,3,10,'Tuesday','13:45:00','14:40:00',258,40,14,'OE'),
+(463,3,10,'Tuesday','14:40:00','15:35:00',259,35,14,'INDUSTRY TALK'),
+(464,3,10,'Tuesday','15:35:00','16:30:00',259,35,14,'INDUSTRY TALK'),
+
+(465,3,10,'Wednesday','09:00:00','09:55:00',194,26,14,'MAP TUT'),
+(466,3,10,'Wednesday','09:55:00','10:50:00',194,26,14,'MAP TUT'),
+(467,3,10,'Wednesday','11:05:00','12:00:00',195,27,14,'SAN'),
+(468,3,10,'Wednesday','12:00:00','12:55:00',193,25,14,'CD'),
+(469,3,10,'Wednesday','13:45:00','14:40:00',258,40,14,'OE'),
+(470,3,10,'Wednesday','14:40:00','15:35:00',198,30,12,'SKILL ENH LAB'),
+(471,3,10,'Wednesday','15:35:00','16:30:00',198,30,12,'SKILL ENH LAB'),
+
+(472,3,10,'Thursday','09:00:00','09:55:00',193,25,15,'CD LAB'),
+(473,3,10,'Thursday','09:55:00','10:50:00',193,25,15,'CD LAB'),
+(474,3,10,'Thursday','11:05:00','12:00:00',195,27,14,'SAN'),
+(475,3,10,'Thursday','12:00:00','12:55:00',194,26,14,'MAP'),
+(476,3,10,'Thursday','13:45:00','14:40:00',259,35,14,'INDUSTRY TALK'),
+(477,3,10,'Thursday','14:40:00','15:35:00',259,35,14,'INDUSTRY TALK'),
+(478,3,10,'Thursday','15:35:00','16:30:00',259,35,14,'INDUSTRY TALK');
 
--- -----------------------------------------
--- INSERT SEMESTER
--- -----------------------------------------
 
-INSERT INTO semesters (name) VALUES ('3');
 
--- -----------------------------------------
--- INSERT SECTIONS
--- -----------------------------------------
 
-INSERT INTO sections (semester_id, section_name, room)
-SELECT id, '3A', 'LHC 301' FROM semesters WHERE name='3';
 
-INSERT INTO sections (semester_id, section_name, room)
-SELECT id, '3B', 'LHC 303' FROM semesters WHERE name='3';
 
-INSERT INTO sections (semester_id, section_name, room)
-SELECT id, '3C', 'LHC 304' FROM semesters WHERE name='3';
-
-INSERT INTO sections (semester_id, section_name, room)
-SELECT id, '3D', 'LHC 305' FROM semesters WHERE name='3';
-
--- -----------------------------------------
--- COURSE LIST
--- -----------------------------------------
-
-INSERT INTO courses (course_code, course_name) VALUES
-('CS31','MATHS'),
-('CS32','DD&CO'),
-('CS33','DS'),
-('CS34','OOP'),
-('CS35','DMS'),
-('CSL36','DS LAB'),
-('CSL37','OOP LAB'),
-('UHV38','UHV'),
-('CSAEC310','AEC'),
-('CS31TUT','MATHS TUT'),
-('CS35TUT','DMS TUT');
-
--- -----------------------------------------
--- FACULTY LIST
--- -----------------------------------------
-
-INSERT INTO faculty (faculty_name, short_code) VALUES
-('Dr S Ramprasad','RP'),
-('Dr Manjula R Chougala','MRC'),
-('Akshatha Kamath','AKK'),
-('Dr S Rajarajeshwari','SRR'),
-('Dr Geetha J','JGR'),
-('Dr Parkavi A','APK'),
-('Dr Chandrika Prasad','CP'),
-('Dr S Suresh Babu','RSB'),
-('Dr Akshata S Bhayyar','ASB'),
-('Dr Sushma B','SB'),
-('Mamatha A','MA'),
-('Soumya CS','SCS'),
-('Veena G S','VGS'),
-('Dr Bharathi M','BMC'),
-('Dr Sangeetha J','SJ'),
-('Uzma Sulthana','US'),
-('Dr Mallegowda','MG'),
-('Dr Manidipa Pal','MDP'),
-('Nandini S B','NSB'),
-('Pradeep Kumar D','DPK'),
-('Dr Seema S','SS');
-
--- -----------------------------------------
--- GET SECTION IDs
--- -----------------------------------------
-
-SET @sec3a = (SELECT id FROM sections WHERE section_name='3A');
-SET @sec3b = (SELECT id FROM sections WHERE section_name='3B');
-SET @sec3c = (SELECT id FROM sections WHERE section_name='3C');
-SET @sec3d = (SELECT id FROM sections WHERE section_name='3D');
-
--- -----------------------------------------
--- INSERT TIMETABLE FOR 3A
--- -----------------------------------------
-
--- Monday
-INSERT INTO timetable VALUES
-(NULL, @sec3a, 'Monday','09:00','09:55',1,'DD&CO','CS32','LHC 301'),
-(NULL, @sec3a, 'Monday','09:55','10:50',2,'DMS','CS35','LHC 301'),
-(NULL, @sec3a, 'Monday','11:05','12:00',3,'MATHS','CS31','LHC 301'),
-(NULL, @sec3a, 'Monday','12:00','12:55',4,'DS','CS33','LHC 301'),
-(NULL, @sec3a, 'Monday','13:45','14:40',5,'OOP LAB','CSL37','CSE LAB4'),
-(NULL, @sec3a, 'Monday','14:40','15:35',6,'OOP LAB','CSL37','CSE LAB4');
-
--- Tuesday
-INSERT INTO timetable VALUES
-(NULL, @sec3a, 'Tuesday','09:00','09:55',1,'MATHS','CS31','LHC 301'),
-(NULL, @sec3a, 'Tuesday','09:55','10:50',2,'MATHS TUT','CS31TUT','LHC 301'),
-(NULL, @sec3a, 'Tuesday','11:05','12:00',3,'MATHS','CS31','LHC 301'),
-(NULL, @sec3a, 'Tuesday','12:00','12:55',4,'MATHS TUT','CS31TUT','LHC 301'),
-(NULL, @sec3a, 'Tuesday','13:45','14:40',5,'DS LAB','CSL36','CSE LAB1'),
-(NULL, @sec3a, 'Tuesday','14:40','15:35',6,'DS LAB','CSL36','CSE LAB1'),
-(NULL, @sec3a, 'Tuesday','15:35','16:30',7,'UHV','UHV38','LHC 301');
-
--- Wednesday
-INSERT INTO timetable VALUES
-(NULL, @sec3a, 'Wednesday','09:00','09:55',1,'DMS TUT','CS35TUT','LHC 301'),
-(NULL, @sec3a, 'Wednesday','09:55','10:50',2,'DMS TUT','CS35TUT','LHC 301'),
-(NULL, @sec3a, 'Wednesday','11:05','12:00',3,'OOP','CS34','LHC 301'),
-(NULL, @sec3a, 'Wednesday','12:00','12:55',4,'UHV','UHV38','LHC 301'),
-(NULL, @sec3a, 'Wednesday','13:45','14:40',5,'MATHS','CS31','LHC 301'),
-(NULL, @sec3a, 'Wednesday','14:40','15:35',6,'DD&CO','CS32','LHC 301');
-
--- Thursday
-INSERT INTO timetable VALUES
-(NULL, @sec3a, 'Thursday','09:00','09:55',1,'OOP','CS34','LHC 301'),
-(NULL, @sec3a, 'Thursday','09:55','10:50',2,'DMS','CS35','LHC 301'),
-(NULL, @sec3a, 'Thursday','11:05','12:00',3,'DD&CO','CS32','LHC 301'),
-(NULL, @sec3a, 'Thursday','12:00','12:55',4,'MATHS','CS31','LHC 301');
-
--- Friday
-INSERT INTO timetable VALUES
-(NULL, @sec3a, 'Friday','09:00','09:55',1,'DS','CS33','LHC 301'),
-(NULL, @sec3a, 'Friday','09:55','10:50',2,'OOP','CS34','LHC 301'),
-(NULL, @sec3a, 'Friday','11:05','12:00',3,'DD&CO','CS32','LHC 301'),
-(NULL, @sec3a, 'Friday','13:45','14:40',5,'OOP LAB','CSL37','CSE LAB4'),
-(NULL, @sec3a, 'Friday','14:40','15:35',6,'DD&CO LAB','CS32','CSE LAB4');
-
--- Saturday
-INSERT INTO timetable VALUES
-(NULL, @sec3a, 'Saturday','09:00','09:55',1,'AEC','CSAEC310','CSE LAB1'),
-(NULL, @sec3a, 'Saturday','09:55','10:50',2,'DS','CS33','LHC 301');
-
--- -----------------------------------------
--- INSERT TIMETABLE FOR 3B
--- -----------------------------------------
-
-INSERT INTO timetable VALUES
-(NULL, @sec3b,'Monday','09:00','09:55',1,'DD&CO LAB','CS32','CSE LAB4'),
-(NULL, @sec3b,'Monday','09:55','10:50',2,'DD&CO LAB','CS32','CSE LAB4'),
-(NULL, @sec3b,'Monday','11:05','12:00',3,'OOP','CS34','LHC 303'),
-(NULL, @sec3b,'Monday','12:00','12:55',4,'DS','CS33','LHC 303'),
-(NULL, @sec3b,'Monday','13:45','14:40',5,'MATHS','CS31','LHC 303');
-
--- Tuesday
-INSERT INTO timetable VALUES
-(NULL, @sec3b,'Tuesday','09:00','09:55',1,'DMS','CS35','LHC 303'),
-(NULL, @sec3b,'Tuesday','09:55','10:50',2,'MATHS TUT','CS31TUT','LHC 303'),
-(NULL, @sec3b,'Tuesday','11:05','12:00',3,'MATHS','CS31','LHC 303'),
-(NULL, @sec3b,'Tuesday','12:00','12:55',4,'DD&CO','CS32','LHC 303'),
-(NULL, @sec3b,'Tuesday','13:45','14:40',5,'DS','CS33','LHC 303'),
-(NULL, @sec3b,'Tuesday','14:40','15:35',6,'AEC','CSAEC310','CSE LAB1');
-
--- Wednesday
-INSERT INTO timetable VALUES
-(NULL, @sec3b,'Wednesday','09:00','09:55',1,'DS LAB','CSL36','CSE LAB1'),
-(NULL, @sec3b,'Wednesday','09:55','10:50',2,'DS LAB','CSL36','CSE LAB1'),
-(NULL, @sec3b,'Wednesday','11:05','12:00',3,'UHV','UHV38','LHC 303'),
-(NULL, @sec3b,'Wednesday','12:00','12:55',4,'OOP','CS34','LHC 303'),
-(NULL, @sec3b,'Wednesday','13:45','14:40',5,'MATHS','CS31','LHC 303'),
-(NULL, @sec3b,'Wednesday','14:40','15:35',6,'DD&CO','CS32','LHC 303');
-
--- Thursday
-INSERT INTO timetable VALUES
-(NULL, @sec3b,'Thursday','09:00','09:55',1,'MATHS','CS31','LHC 303'),
-(NULL, @sec3b,'Thursday','09:55','10:50',2,'DMS','CS35','LHC 303'),
-(NULL, @sec3b,'Thursday','11:05','12:00',3,'OOP LAB','CSL37','CSE LAB4'),
-(NULL, @sec3b,'Thursday','12:00','12:55',4,'OOP LAB','CSL37','CSE LAB4');
-
--- Friday
-INSERT INTO timetable VALUES
-(NULL, @sec3b,'Friday','09:00','09:55',1,'OOP','CS34','LHC 303'),
-(NULL, @sec3b,'Friday','09:55','10:50',2,'DD&CO','CS32','LHC 303'),
-(NULL, @sec3b,'Friday','11:05','12:00',3,'DS','CS33','LHC 303'),
-(NULL, @sec3b,'Friday','12:00','12:55',4,'UHV','UHV38','LHC 303');
-
--- Saturday
-INSERT INTO timetable VALUES
-(NULL, @sec3b,'Saturday','09:00','09:55',1,'DMS TUT','CS35TUT','LHC 303'),
-(NULL, @sec3b,'Saturday','09:55','10:50',2,'DMS TUT','CS35TUT','LHC 303');
-
--- -----------------------------------------
--- INSERT TIMETABLE FOR 3C
--- -----------------------------------------
-
-INSERT INTO timetable VALUES
-(NULL, @sec3c,'Monday','09:00','09:55',1,'OOP','CS34','LHC 304'),
-(NULL, @sec3c,'Monday','09:55','10:50',2,'DS','CS33','LHC 304'),
-(NULL, @sec3c,'Monday','11:05','12:00',3,'DD&CO','CS32','LHC 304'),
-(NULL, @sec3c,'Monday','12:00','12:55',4,'MATHS','CS31','LHC 304');
-
--- Tuesday
-INSERT INTO timetable VALUES
-(NULL, @sec3c,'Tuesday','09:00','09:55',1,'UHV','UHV38','LHC 304'),
-(NULL, @sec3c,'Tuesday','09:55','10:50',2,'DD&CO','CS32','LHC 304'),
-(NULL, @sec3c,'Tuesday','11:05','12:00',3,'OOP LAB','CSL37','CSE LAB4'),
-(NULL, @sec3c,'Tuesday','12:00','12:55',4,'OOP LAB','CSL37','CSE LAB4'),
-(NULL, @sec3c,'Tuesday','13:45','14:40',5,'AEC','CSAEC310','CSE LAB2'),
-(NULL, @sec3c,'Tuesday','14:40','15:35',6,'OOP','CS34','LHC 304');
-
--- Wednesday
-INSERT INTO timetable VALUES
-(NULL, @sec3c,'Wednesday','09:00','09:55',1,'DMS TUT','CS35TUT','LHC 304'),
-(NULL, @sec3c,'Wednesday','09:55','10:50',2,'DMS TUT','CS35TUT','LHC 304'),
-(NULL, @sec3c,'Wednesday','11:05','12:00',3,'DD&CO LAB','CS32','CSE LAB4'),
-(NULL, @sec3c,'Wednesday','12:00','12:55',4,'DD&CO LAB','CS32','CSE LAB4'),
-(NULL, @sec3c,'Wednesday','13:45','14:40',5,'MATHS TUT','CS31TUT','LHC 304'),
-(NULL, @sec3c,'Wednesday','14:40','15:35',6,'MATHS TUT','CS31TUT','LHC 304');
-
--- Thursday
-INSERT INTO timetable VALUES
-(NULL, @sec3c,'Thursday','09:00','09:55',1,'DD&CO','CS32','LHC 304'),
-(NULL, @sec3c,'Thursday','09:55','10:50',2,'DS','CS33','LHC 304'),
-(NULL, @sec3c,'Thursday','11:05','12:00',3,'MATHS','CS31','LHC 304'),
-(NULL, @sec3c,'Thursday','12:00','12:55',4,'OOP','CS34','LHC 304'),
-(NULL, @sec3c,'Thursday','13:45','14:40',5,'DMS','CS35','LHC 304');
-
--- Friday
-INSERT INTO timetable VALUES
-(NULL, @sec3c,'Friday','09:00','09:55',1,'DS LAB','CSL36','CSE LAB1'),
-(NULL, @sec3c,'Friday','09:55','10:50',2,'DS LAB','CSL36','CSE LAB1'),
-(NULL, @sec3c,'Friday','11:05','12:00',3,'DMS','CS35','LHC 304'),
-(NULL, @sec3c,'Friday','12:00','12:55',4,'MATHS','CS31','LHC 304');
-
--- Saturday
-INSERT INTO timetable VALUES
-(NULL, @sec3c,'Saturday','09:00','09:55',1,'DS','CS33','LHC 304'),
-(NULL, @sec3c,'Saturday','09:55','10:50',2,'UHV','UHV38','LHC 304');
-
--- -----------------------------------------
--- INSERT TIMETABLE FOR 3D
--- -----------------------------------------
-
-INSERT INTO timetable VALUES
-(NULL, @sec3d,'Monday','09:00','09:55',1,'DS','CS33','LHC 305'),
-(NULL, @sec3d,'Monday','09:55','10:50',2,'OOP','CS34','LHC 305'),
-(NULL, @sec3d,'Monday','11:05','12:00',3,'DMS','CS35','LHC 305'),
-(NULL, @sec3d,'Monday','12:00','12:55',4,'DD&CO','CS32','LHC 305'),
-(NULL, @sec3d,'Monday','13:45','14:40',5,'MATHS','CS31','LHC 305'),
-(NULL, @sec3d,'Monday','14:40','15:35',6,'AEC','CSAEC310','CSE LAB1');
-
--- Tuesday
-INSERT INTO timetable VALUES
-(NULL, @sec3d,'Tuesday','09:00','09:55',1,'OOP LAB','CSL37','CSE LAB1'),
-(NULL, @sec3d,'Tuesday','09:55','10:50',2,'OOP LAB','CSL37','CSE LAB1'),
-(NULL, @sec3d,'Tuesday','11:05','12:00',3,'MATHS','CS31','LHC 305'),
-(NULL, @sec3d,'Tuesday','12:00','12:55',4,'DS','CS33','LHC 305');
-
--- Wednesday
-INSERT INTO timetable VALUES
-(NULL, @sec3d,'Wednesday','09:00','09:55',1,'DD&CO','CS32','LHC 305'),
-(NULL, @sec3d,'Wednesday','09:55','10:50',2,'OOP','CS34','LHC 305'),
-(NULL, @sec3d,'Wednesday','11:05','12:00',3,'MATHS TUT','CS31TUT','LHC 305'),
-(NULL, @sec3d,'Wednesday','12:00','12:55',4,'MATHS TUT','CS31TUT','LHC 305'),
-(NULL, @sec3d,'Wednesday','13:45','14:40',5,'DMS TUT','CS35TUT','LHC 305'),
-(NULL, @sec3d,'Wednesday','14:40','15:35',6,'DMS TUT','CS35TUT','LHC 305');
-
--- Thursday
-INSERT INTO timetable VALUES
-(NULL, @sec3d,'Thursday','09:00','09:55',1,'DD&CO','CS32','LHC 305'),
-(NULL, @sec3d,'Thursday','09:55','10:50',2,'DS','CS33','LHC 305'),
-(NULL, @sec3d,'Thursday','11:05','12:00',3,'DS LAB','CSL36','CSE LAB1'),
-(NULL, @sec3d,'Thursday','12:00','12:55',4,'DS LAB','CSL36','CSE LAB1'),
-(NULL, @sec3d,'Thursday','13:45','14:40',5,'UHV','UHV38','LHC 305');
-
--- Friday
-INSERT INTO timetable VALUES
-(NULL, @sec3d,'Friday','09:00','09:55',1,'MATHS','CS31','LHC 305'),
-(NULL, @sec3d,'Friday','09:55','10:50',2,'DMS','CS35','LHC 305'),
-(NULL, @sec3d,'Friday','11:05','12:00',3,'OOP','CS34','LHC 305'),
-(NULL, @sec3d,'Friday','12:00','12:55',4,'UHV','UHV38','LHC 305');
-
--- Saturday
-INSERT INTO timetable VALUES
-(NULL, @sec3d,'Saturday','09:00','09:55',1,'DD&CO LAB','CS32','CSE LAB4'),
-(NULL, @sec3d,'Saturday','09:55','10:50',2,'DD&CO LAB','CS32','CSE LAB4');
-
--- -----------------------------------------
--- END OF FILE
--- -----------------------------------------
-
-INSERT INTO semesters (name) VALUES ('5');
-
-INSERT INTO sections (semester_id, section_name, room)
-SELECT id, '5A', 'LHC 206' FROM semesters WHERE name='5';
-
-INSERT INTO sections (semester_id, section_name, room)
-SELECT id, '5B', 'LHC 207' FROM semesters WHERE name='5';
-
-INSERT INTO sections (semester_id, section_name, room)
-SELECT id, '5C', 'LHC 208' FROM semesters WHERE name='5';
-
-INSERT INTO sections (semester_id, section_name, room)
-SELECT id, '5D', 'LHC 211' FROM semesters WHERE name='5';
-
-INSERT INTO courses (course_code, course_name) VALUES
-('CS51', 'SE&M'),
-('CS52', 'AI&ML'),
-('CS53', 'DBS'),
-('CS54', 'OS'),
-('CSE555', 'CNS'),
-('CSE551', 'SP'),
-('CSL56', 'DBS LAB'),
-('CSL57', 'FSD LAB'),
-('AL58', 'RM&IPR'),
-('CSAEC10', 'AEC - GIT'),
-('HS510', 'EVS');
-
-INSERT INTO faculty (faculty_name, short_code) VALUES
-('Darshana A Naik', 'DN'),
-('Dr S Rajarajeshwari', 'SRR'),
-('Dr Sushma B', 'SB'),
-('Dr Sangeetha V', 'SV'),
-('Nandini S B', 'NSB'),
-('Dr Sangeetha V', 'SV'),
-('Soumya CS', 'SCS'),
-('Dr Shilpa S Chaudhari', 'SSC'),
-('Dr Dayananda R B', 'DRB'),
-('Akshatha Kamath', 'AKK'),
-('Brunda G', 'BG'),
-('Dr B Suguna Rao', 'BSR'),
-('Jamuna S Murthy', 'JSM'),
-('Dr Parkavi A', 'APK'),
-('Priya K', 'PK'),
-('Uzma Sulthana', 'US'),
-('Dr Nagashree B', 'NB'),
-('Pradeep Kumar D', 'DPK'),
-('Veena G S', 'VGS'),
-('Dr Addagada Lavanya', 'AL'),
-('Dr Chandrika Prasad', 'CP'),
-('MG', 'MG'),
-('JGR', 'JGR'),
-('ASB', 'ASB'),
-('RDF-SHM', 'RDF-SHM');
-
-SET @sec5a = (SELECT id FROM sections WHERE section_name='5A');
-SET @sec5b = (SELECT id FROM sections WHERE section_name='5B');
-SET @sec5c = (SELECT id FROM sections WHERE section_name='5C');
-SET @sec5d = (SELECT id FROM sections WHERE section_name='5D');
-
--- Monday
-INSERT INTO timetable VALUES
-(NULL,@sec5a,'Monday','09:00','09:55',1,'OS','CS54','LHC 206'),
-(NULL,@sec5a,'Monday','09:55','10:50',2,'AIML','CS52','LHC 206'),
-(NULL,@sec5a,'Monday','11:05','12:00',3,'CNS/SP','CSE555/CSE551','LHC 206'),
-(NULL,@sec5a,'Monday','12:00','12:55',4,'SE','CS51','LHC 206'),
-(NULL,@sec5a,'Monday','13:45','14:40',5,'FSD LAB','CSL57','CSE LAB3'),
-(NULL,@sec5a,'Monday','14:40','15:35',6,'FSD LAB','CSL57','CSE LAB3'),
-(NULL,@sec5a,'Monday','15:35','16:30',7,'EVS','HS510','LHC 206');
-
--- Tuesday
-INSERT INTO timetable VALUES
-(NULL,@sec5a,'Tuesday','09:00','09:55',1,'SE','CS51','LHC 206'),
-(NULL,@sec5a,'Tuesday','09:55','10:50',2,'OS','CS54','LHC 206'),
-(NULL,@sec5a,'Tuesday','11:05','12:00',3,'DBS LAB','CSL56','CSE LAB2'),
-(NULL,@sec5a,'Tuesday','12:00','12:55',4,'DBS LAB','CSL56','CSE LAB2'),
-(NULL,@sec5a,'Tuesday','13:45','14:40',5,'CNS/SP','CSE555/CSE551','LHC 206'),
-(NULL,@sec5a,'Tuesday','14:40','15:35',6,'RM&IPR','AL58','LHC 206'),
-(NULL,@sec5a,'Tuesday','15:35','16:30',7,'INDUSTRY TALK','-','LHC 206');
-
--- Wednesday
-INSERT INTO timetable VALUES
-(NULL,@sec5a,'Wednesday','09:00','09:55',1,'OS','CS54','LHC 206'),
-(NULL,@sec5a,'Wednesday','09:55','10:50',2,'SE','CS51','LHC 206'),
-(NULL,@sec5a,'Wednesday','11:05','12:00',3,'CNS/SP','CSE555/CSE551','LHC 206'),
-(NULL,@sec5a,'Wednesday','12:00','12:55',4,'AEC - GIT','CSAEC10','CSE LAB2'),
-(NULL,@sec5a,'Wednesday','13:45','14:40',5,'DBS TUT','CS53','LHC 206'),
-(NULL,@sec5a,'Wednesday','14:40','15:35',6,'DBS TUT','CS53','LHC 206'),
-(NULL,@sec5a,'Wednesday','15:35','16:30',7,'INDUSTRY TALK','-','LHC 206');
-
--- Thursday
-INSERT INTO timetable VALUES
-(NULL,@sec5a,'Thursday','09:00','09:55',1,'DBS','CS53','LHC 206'),
-(NULL,@sec5a,'Thursday','09:55','10:50',2,'OS','CS54','LHC 206'),
-(NULL,@sec5a,'Thursday','11:05','12:00',3,'RM&IPR','AL58','LHC 206'),
-(NULL,@sec5a,'Thursday','12:00','12:55',4,'AIML','CS52','LHC 206'),
-(NULL,@sec5a,'Thursday','13:45','14:40',5,'INDUSTRY TALK','-','LHC 206'),
-(NULL,@sec5a,'Thursday','14:40','15:35',6,'INDUSTRY TALK','-','LHC 206'),
-(NULL,@sec5a,'Thursday','15:35','16:30',7,'INDUSTRY TALK','-','LHC 206');
-
--- Friday
-INSERT INTO timetable VALUES
-(NULL,@sec5a,'Friday','09:00','09:55',1,'DBS','CS53','LHC 206'),
-(NULL,@sec5a,'Friday','09:55','10:50',2,'RM&IPR','AL58','LHC 206'),
-(NULL,@sec5a,'Friday','11:05','12:00',3,'AIML LAB','CSL57','CSE LAB2'),
-(NULL,@sec5a,'Friday','12:00','12:55',4,'AIML LAB','CSL57','CSE LAB2'),
-(NULL,@sec5a,'Friday','13:45','14:40',5,'PROCTOR MEETING','-','LHC 206'),
-(NULL,@sec5a,'Friday','14:40','15:35',6,'PROCTOR MEETING','-','LHC 206'),
-(NULL,@sec5a,'Friday','15:35','16:30',7,'PROCTOR MEETING','-','LHC 206');
-
--- Saturday
-INSERT INTO timetable VALUES
-(NULL,@sec5a,'Saturday','09:00','09:55',1,'PARTIAL DELIVERY','-','LHC 206'),
-(NULL,@sec5a,'Saturday','09:55','10:50',2,'PARTIAL DELIVERY','-','LHC 206'),
-(NULL,@sec5a,'Saturday','11:05','12:00',3,'INDUSTRY TALK','-','LHC 206'),
-(NULL,@sec5a,'Saturday','12:00','12:55',4,'INDUSTRY TALK','-','LHC 206');
-
--- Monday
-INSERT INTO timetable VALUES
-(NULL,@sec5b,'Monday','09:00','09:55',1,'AIML','CS52','LHC 207'),
-(NULL,@sec5b,'Monday','09:55','10:50',2,'SE','CS51','LHC 207'),
-(NULL,@sec5b,'Monday','11:05','12:00',3,'CNS/SP','CSE555/CSE551','LHC 207'),
-(NULL,@sec5b,'Monday','12:00','12:55',4,'OS','CS54','LHC 207'),
-(NULL,@sec5b,'Monday','13:45','14:40',5,'DBS TUT','CS53','LHC 207'),
-(NULL,@sec5b,'Monday','14:40','15:35',6,'DBS TUT','CS53','LHC 207'),
-(NULL,@sec5b,'Monday','15:35','16:30',7,'EVS','HS510','LHC 207');
-
--- Tuesday
-INSERT INTO timetable VALUES
-(NULL,@sec5b,'Tuesday','09:00','09:55',1,'DBS','CS53','LHC 207'),
-(NULL,@sec5b,'Tuesday','09:55','10:50',2,'RM&IPR','AL58','LHC 207'),
-(NULL,@sec5b,'Tuesday','11:05','12:00',3,'SE','CS51','LHC 207'),
-(NULL,@sec5b,'Tuesday','12:00','12:55',4,'AIML','CS52','LHC 207'),
-(NULL,@sec5b,'Tuesday','13:45','14:40',5,'CNS/SP','CSE555/CSE551','LHC 207'),
-(NULL,@sec5b,'Tuesday','14:40','15:35',6,'INDUSTRY TALK','-','LHC 207'),
-(NULL,@sec5b,'Tuesday','15:35','16:30',7,'INDUSTRY TALK','-','LHC 207');
-
--- Wednesday
-INSERT INTO timetable VALUES
-(NULL,@sec5b,'Wednesday','09:00','09:55',1,'SE','CS51','LHC 207'),
-(NULL,@sec5b,'Wednesday','09:55','10:50',2,'OS','CS54','LHC 207'),
-(NULL,@sec5b,'Wednesday','11:05','12:00',3,'CNS/SP','CSE555/CSE551','LHC 207'),
-(NULL,@sec5b,'Wednesday','12:00','12:55',4,'RM&IPR','AL58','LHC 207'),
-(NULL,@sec5b,'Wednesday','13:45','14:40',5,'AEC - GIT','CSAEC10','CSE LAB2'),
-(NULL,@sec5b,'Wednesday','14:40','15:35',6,'AIML LAB','CSL57','CSE LAB2'),
-(NULL,@sec5b,'Wednesday','15:35','16:30',7,'AIML LAB','CSL57','CSE LAB2');
-
--- Thursday
-INSERT INTO timetable VALUES
-(NULL,@sec5b,'Thursday','09:00','09:55',1,'OS','CS54','LHC 207'),
-(NULL,@sec5b,'Thursday','09:55','10:50',2,'DBS','CS53','LHC 207'),
-(NULL,@sec5b,'Thursday','11:05','12:00',3,'FSD LAB','CSL57','CSE LAB3'),
-(NULL,@sec5b,'Thursday','12:00','12:55',4,'FSD LAB','CSL57','CSE LAB3'),
-(NULL,@sec5b,'Thursday','13:45','14:40',5,'INDUSTRY TALK','-','LHC 207'),
-(NULL,@sec5b,'Thursday','14:40','15:35',6,'INDUSTRY TALK','-','LHC 207'),
-(NULL,@sec5b,'Thursday','15:35','16:30',7,'INDUSTRY TALK','-','LHC 207');
-
--- Friday
-INSERT INTO timetable VALUES
-(NULL,@sec5b,'Friday','09:00','09:55',1,'DBS LAB','CSL56','CSE LAB2'),
-(NULL,@sec5b,'Friday','09:55','10:50',2,'DBS LAB','CSL56','CSE LAB2'),
-(NULL,@sec5b,'Friday','11:05','12:00',3,'OS','CS54','LHC 207'),
-(NULL,@sec5b,'Friday','12:00','12:55',4,'RM&IPR','AL58','LHC 207'),
-(NULL,@sec5b,'Friday','13:45','14:40',5,'PROCTOR MEETING','-','LHC 207'),
-(NULL,@sec5b,'Friday','14:40','15:35',6,'PROCTOR MEETING','-','LHC 207'),
-(NULL,@sec5b,'Friday','15:35','16:30',7,'PROCTOR MEETING','-','LHC 207');
-
--- Saturday
-INSERT INTO timetable VALUES
-(NULL,@sec5b,'Saturday','09:00','09:55',1,'PARTIAL DELIVERY','-','LHC 207'),
-(NULL,@sec5b,'Saturday','09:55','10:50',2,'PARTIAL DELIVERY','-','LHC 207'),
-(NULL,@sec5b,'Saturday','11:05','12:00',3,'INDUSTRY TALK','-','LHC 207'),
-(NULL,@sec5b,'Saturday','12:00','12:55',4,'INDUSTRY TALK','-','LHC 207');
-
--- Monday
-INSERT INTO timetable VALUES
-(NULL,@sec5c,'Monday','09:00','09:55',1,'DBS LAB','CSL56','CSE LAB2'),
-(NULL,@sec5c,'Monday','09:55','10:50',2,'DBS LAB','CSL56','CSE LAB2'),
-(NULL,@sec5c,'Monday','11:05','12:00',3,'CNS/SP','CSE555/CSE551','LHC 208'),
-(NULL,@sec5c,'Monday','12:00','12:55',4,'SE','CS51','LHC 208'),
-(NULL,@sec5c,'Monday','13:45','14:40',5,'AIML','CS52','LHC 208'),
-(NULL,@sec5c,'Monday','14:40','15:35',6,'OS','CS54','LHC 208'),
-(NULL,@sec5c,'Monday','15:35','16:30',7,'EVS','HS510','LHC 208');
-
--- Tuesday
-INSERT INTO timetable VALUES
-(NULL,@sec5c,'Tuesday','09:00','09:55',1,'DBS','CS53','LHC 208'),
-(NULL,@sec5c,'Tuesday','09:55','10:50',2,'RM&IPR','AL58','LHC 208'),
-(NULL,@sec5c,'Tuesday','11:05','12:00',3,'OS','CS54','LHC 208'),
-(NULL,@sec5c,'Tuesday','12:00','12:55',4,'SE','CS51','LHC 208'),
-(NULL,@sec5c,'Tuesday','13:45','14:40',5,'CNS/SP','CSE555/CSE551','LHC 208'),
-(NULL,@sec5c,'Tuesday','14:40','15:35',6,'AEC - GIT','CSAEC10','CSE LAB3'),
-(NULL,@sec5c,'Tuesday','15:35','16:30',7,'INDUSTRY TALK','-','LHC 208');
-
--- Wednesday
-INSERT INTO timetable VALUES
-(NULL,@sec5c,'Wednesday','09:00','09:55',1,'AIML','CS52','LHC 208'),
-(NULL,@sec5c,'Wednesday','09:55','10:50',2,'DBS','CS53','LHC 208'),
-(NULL,@sec5c,'Wednesday','11:05','12:00',3,'CNS/SP','CSE555/CSE551','LHC 208'),
-(NULL,@sec5c,'Wednesday','12:00','12:55',4,'OS','CS54','LHC 208'),
-(NULL,@sec5c,'Wednesday','13:45','14:40',5,'INDUSTRY TALK','-','LHC 208'),
-(NULL,@sec5c,'Wednesday','14:40','15:35',6,'INDUSTRY TALK','-','LHC 208'),
-(NULL,@sec5c,'Wednesday','15:35','16:30',7,'INDUSTRY TALK','-','LHC 208');
-
--- Thursday
-INSERT INTO timetable VALUES
-(NULL,@sec5c,'Thursday','09:00','09:55',1,'SE','CS51','LHC 208'),
-(NULL,@sec5c,'Thursday','09:55','10:50',2,'RM&IPR','AL58','LHC 208'),
-(NULL,@sec5c,'Thursday','11:05','12:00',3,'DBS TUT','CS53','LHC 208'),
-(NULL,@sec5c,'Thursday','12:00','12:55',4,'DBS TUT','CS53','LHC 208'),
-(NULL,@sec5c,'Thursday','13:45','14:40',5,'FSD LAB','CSL57','CSE LAB3'),
-(NULL,@sec5c,'Thursday','14:40','15:35',6,'FSD LAB','CSL57','CSE LAB3'),
-(NULL,@sec5c,'Thursday','15:35','16:30',7,'INDUSTRY TALK','-','LHC 208');
-
--- Friday
-INSERT INTO timetable VALUES
-(NULL,@sec5c,'Friday','09:00','09:55',1,'OS','CS54','LHC 208'),
-(NULL,@sec5c,'Friday','09:55','10:50',2,'RM&IPR','AL58','LHC 208'),
-(NULL,@sec5c,'Friday','11:05','12:00',3,'AIML LAB','CSL57','CSE LAB1'),
-(NULL,@sec5c,'Friday','12:00','12:55',4,'AIML LAB','CSL57','CSE LAB1'),
-(NULL,@sec5c,'Friday','13:45','14:40',5,'PROCTOR MEETING','-','LHC 208'),
-(NULL,@sec5c,'Friday','14:40','15:35',6,'PROCTOR MEETING','-','LHC 208'),
-(NULL,@sec5c,'Friday','15:35','16:30',7,'PROCTOR MEETING','-','LHC 208');
-
--- Saturday
-INSERT INTO timetable VALUES
-(NULL,@sec5c,'Saturday','09:00','09:55',1,'PARTIAL DELIVERY','-','LHC 208'),
-(NULL,@sec5c,'Saturday','09:55','10:50',2,'PARTIAL DELIVERY','-','LHC 208'),
-(NULL,@sec5c,'Saturday','11:05','12:00',3,'INDUSTRY TALK','-','LHC 208'),
-(NULL,@sec5c,'Saturday','12:00','12:55',4,'INDUSTRY TALK','-','LHC 208');
-
--- Monday
-INSERT INTO timetable VALUES
-(NULL,@sec5d,'Monday','09:00','09:55',1,'RM&IPR','AL58','LHC 211'),
-(NULL,@sec5d,'Monday','09:55','10:50',2,'SE','CS51','LHC 211'),
-(NULL,@sec5d,'Monday','11:05','12:00',3,'CNS/SP','CSE555/CSE551','LHC 211'),
-(NULL,@sec5d,'Monday','12:00','12:55',4,'OS','CS54','LHC 211'),
-(NULL,@sec5d,'Monday','13:45','14:40',5,'DBS LAB','CSL56','CSE LAB2'),
-(NULL,@sec5d,'Monday','14:40','15:35',6,'DBS LAB','CSL56','CSE LAB2'),
-(NULL,@sec5d,'Monday','15:35','16:30',7,'INDUSTRY TALK','-','LHC 211');
-
--- Tuesday
-INSERT INTO timetable VALUES
-(NULL,@sec5d,'Tuesday','09:00','09:55',1,'AIML','CS52','LHC 211'),
-(NULL,@sec5d,'Tuesday','09:55','10:50',2,'OS','CS54','LHC 211'),
-(NULL,@sec5d,'Tuesday','11:05','12:00',3,'SE','CS51','LHC 211'),
-(NULL,@sec5d,'Tuesday','12:00','12:55',4,'RM&IPR','AL58','LHC 211'),
-(NULL,@sec5d,'Tuesday','13:45','14:40',5,'CNS/SP','CSE555/CSE551','LHC 211'),
-(NULL,@sec5d,'Tuesday','14:40','15:35',6,'AEC - GIT','CSAEC10','CSE LAB3'),
-(NULL,@sec5d,'Tuesday','15:35','16:30',7,'INDUSTRY TALK','-','LHC 211');
-
--- Wednesday
-INSERT INTO timetable VALUES
-(NULL,@sec5d,'Wednesday','09:00','09:55',1,'DBS','CS53','LHC 211'),
-(NULL,@sec5d,'Wednesday','09:55','10:50',2,'AIML','CS52','LHC 211'),
-(NULL,@sec5d,'Wednesday','11:05','12:00',3,'CNS/SP','CSE555/CSE551','LHC 211'),
-(NULL,@sec5d,'Wednesday','12:00','12:55',4,'AEC - GIT','CSAEC10','CSE LAB1'),
-(NULL,@sec5d,'Wednesday','13:45','14:40',5,'OS','CS54','LHC 211'),
-(NULL,@sec5d,'Wednesday','14:40','15:35',6,'INDUSTRY TALK','-','LHC 211'),
-(NULL,@sec5d,'Wednesday','15:35','16:30',7,'INDUSTRY TALK','-','LHC 211');
-
--- Thursday
-INSERT INTO timetable VALUES
-(NULL,@sec5d,'Thursday','09:00','09:55',1,'OS','CS54','LHC 211'),
-(NULL,@sec5d,'Thursday','09:55','10:50',2,'DBS','CS53','LHC 211'),
-(NULL,@sec5d,'Thursday','11:05','12:00',3,'AIML LAB','CSL57','CSE LAB2'),
-(NULL,@sec5d,'Thursday','12:00','12:55',4,'AIML LAB','CSL57','CSE LAB2'),
-(NULL,@sec5d,'Thursday','13:45','14:40',5,'FSD LAB','CSL57','CSE LAB4'),
-(NULL,@sec5d,'Thursday','14:40','15:35',6,'FSD LAB','CSL57','CSE LAB4'),
-(NULL,@sec5d,'Thursday','15:35','16:30',7,'INDUSTRY TALK','-','LHC 211');
-
--- Friday
-INSERT INTO timetable VALUES
-(NULL,@sec5d,'Friday','09:00','09:55',1,'SE','CS51','LHC 211'),
-(NULL,@sec5d,'Friday','09:55','10:50',2,'RM&IPR','AL58','LHC 211'),
-(NULL,@sec5d,'Friday','11:05','12:00',3,'DBS TUT','CS53','LHC 211'),
-(NULL,@sec5d,'Friday','12:00','12:55',4,'DBS TUT','CS53','LHC 211'),
-(NULL,@sec5d,'Friday','13:45','14:40',5,'PROCTOR MEETING','-','LHC 211'),
-(NULL,@sec5d,'Friday','14:40','15:35',6,'PROCTOR MEETING','-','LHC 211'),
-(NULL,@sec5d,'Friday','15:35','16:30',7,'PROCTOR MEETING','-','LHC 211');
-
--- Saturday
-INSERT INTO timetable VALUES
-(NULL,@sec5d,'Saturday','09:00','09:55',1,'PARTIAL DELIVERY','-','LHC 211'),
-(NULL,@sec5d,'Saturday','09:55','10:50',2,'PARTIAL DELIVERY','-','LHC 211'),
-(NULL,@sec5d,'Saturday','11:05','12:00',3,'INDUSTRY TALK','-','LHC 211'),
-(NULL,@sec5d,'Saturday','12:00','12:55',4,'INDUSTRY TALK','-','LHC 211');
-
-INSERT INTO semesters (name) VALUES ('7');
-
-INSERT INTO sections (semester_id, section_name, room)
-SELECT id, '7A', 'ESB 125' FROM semesters WHERE name='7';
-
-INSERT INTO sections (semester_id, section_name, room)
-SELECT id, '7B', 'ESB 223' FROM semesters WHERE name='7';
-
-INSERT INTO courses (course_code, course_name) VALUES
-('CS71','CD'),
-('CS72','MAP'),
-('CSE734','SAN'),
-('CS0E10','BIG DATA'),
-('CSL74','MICROSERVICES LAB'),
-('CSL75','SKILL ENHANCEMENT LAB/TUT');
-
-INSERT INTO faculty (faculty_name, short_code) VALUES
-('Vishwachetan D','VCD'),
-('Dr Mallegowda M','MG'),
-('Brunda G','BG'),
-('Dr Ganeshayya Shidaganti','GIS'),
-('JGR','JGR'),
-('Dr Jamuna S Murthy','JSM'),
-('Dr Monica R Mundada','MRC'),
-('Dr Sangeetha V','SV');
-
-SET @sec7a = (SELECT id FROM sections WHERE section_name='7A');
-SET @sec7b = (SELECT id FROM sections WHERE section_name='7B');
-
--- Monday
-INSERT INTO timetable VALUES
-(NULL,@sec7a,'Monday','09:00','09:55',1,'MAP','CS72','ESB 125'),
-(NULL,@sec7a,'Monday','09:55','10:50',2,'SAN','CSE734','ESB 125'),
-(NULL,@sec7a,'Monday','11:05','12:00',3,'MICROSERVICES LAB','CSL74','CSE LAB3'),
-(NULL,@sec7a,'Monday','12:00','12:55',4,'MICROSERVICES LAB','CSL74','CSE LAB3'),
-(NULL,@sec7a,'Monday','13:45','14:40',5,'OE',NULL,'ESB 125'),
-(NULL,@sec7a,'Monday','14:40','15:35',6,'CD','CS71','ESB 125'),
-(NULL,@sec7a,'Monday','15:35','16:30',7,'INDUSTRY TALK',NULL,'ESB 125');
-
--- Tuesday
-INSERT INTO timetable VALUES
-(NULL,@sec7a,'Tuesday','09:00','09:55',1,'SKILL ENHANCEMENT TUT','CSL75','CSE LAB4'),
-(NULL,@sec7a,'Tuesday','09:55','10:50',2,'SKILL ENHANCEMENT TUT','CSL75','CSE LAB4'),
-(NULL,@sec7a,'Tuesday','11:05','12:00',3,'MAP TUT','CS72','CSE LAB3'),
-(NULL,@sec7a,'Tuesday','12:00','12:55',4,'MAP TUT','CS72','CSE LAB3'),
-(NULL,@sec7a,'Tuesday','13:45','14:40',5,'OE',NULL,'ESB 125'),
-(NULL,@sec7a,'Tuesday','14:40','15:35',6,'CD','CS71','ESB 125'),
-(NULL,@sec7a,'Tuesday','15:35','16:30',7,'INDUSTRY TALK',NULL,'ESB 125');
-
--- Wednesday
-INSERT INTO timetable VALUES
-(NULL,@sec7a,'Wednesday','09:00','09:55',1,'CD LAB','CSL74','CSE LAB3'),
-(NULL,@sec7a,'Wednesday','09:55','10:50',2,'CD LAB','CSL74','CSE LAB3'),
-(NULL,@sec7a,'Wednesday','11:05','12:00',3,'SKILL ENHANCEMENT LAB','CSL75','CSE LAB3'),
-(NULL,@sec7a,'Wednesday','12:00','12:55',4,'SKILL ENHANCEMENT LAB','CSL75','CSE LAB3'),
-(NULL,@sec7a,'Wednesday','13:45','14:40',5,'OE',NULL,'ESB 125'),
-(NULL,@sec7a,'Wednesday','14:40','15:35',6,'INDUSTRY TALK',NULL,'ESB 125'),
-(NULL,@sec7a,'Wednesday','15:35','16:30',7,'INDUSTRY TALK',NULL,'ESB 125');
-
--- Thursday
-INSERT INTO timetable VALUES
-(NULL,@sec7a,'Thursday','09:00','09:55',1,'SAN','CSE734','ESB 125'),
-(NULL,@sec7a,'Thursday','09:55','10:50',2,'MAP','CS72','ESB 125'),
-(NULL,@sec7a,'Thursday','11:05','12:00',3,'SAN','CSE734','ESB 125'),
-(NULL,@sec7a,'Thursday','12:00','12:55',4,'CD','CS71','ESB 125'),
-(NULL,@sec7a,'Thursday','13:45','14:40',5,'INDUSTRY TALK',NULL,'ESB 125'),
-(NULL,@sec7a,'Thursday','14:40','15:35',6,'INDUSTRY TALK',NULL,'ESB 125'),
-(NULL,@sec7a,'Thursday','15:35','16:30',7,'INDUSTRY TALK',NULL,'ESB 125');
-
--- Monday
-INSERT INTO timetable VALUES
-(NULL,@sec7b,'Monday','09:00','09:55',1,'SKILL ENHANCEMENT TUT','CSL75','CSE LAB3'),
-(NULL,@sec7b,'Monday','09:55','10:50',2,'SKILL ENHANCEMENT TUT','CSL75','CSE LAB3'),
-(NULL,@sec7b,'Monday','11:05','12:00',3,'MAP','CS72','ESB 223'),
-(NULL,@sec7b,'Monday','12:00','12:55',4,'CD','CS71','ESB 223'),
-(NULL,@sec7b,'Monday','13:45','14:40',5,'OE',NULL,'ESB 223'),
-(NULL,@sec7b,'Monday','14:40','15:35',6,'INDUSTRY TALK',NULL,'ESB 223'),
-(NULL,@sec7b,'Monday','15:35','16:30',7,'INDUSTRY TALK',NULL,'ESB 223');
-
--- Tuesday
-INSERT INTO timetable VALUES
-(NULL,@sec7b,'Tuesday','09:00','09:55',1,'MICROSERVICES LAB','CSL74','CSE LAB3'),
-(NULL,@sec7b,'Tuesday','09:55','10:50',2,'MICROSERVICES LAB','CSL74','CSE LAB3'),
-(NULL,@sec7b,'Tuesday','11:05','12:00',3,'SAN','CSE734','ESB 223'),
-(NULL,@sec7b,'Tuesday','12:00','12:55',4,'CD','CS71','ESB 223'),
-(NULL,@sec7b,'Tuesday','13:45','14:40',5,'OE',NULL,'ESB 223'),
-(NULL,@sec7b,'Tuesday','14:40','15:35',6,'INDUSTRY TALK',NULL,'ESB 223'),
-(NULL,@sec7b,'Tuesday','15:35','16:30',7,'INDUSTRY TALK',NULL,'ESB 223');
-
--- Wednesday
-INSERT INTO timetable VALUES
-(NULL,@sec7b,'Wednesday','09:00','09:55',1,'MAP TUT','CS72','CSE LAB4'),
-(NULL,@sec7b,'Wednesday','09:55','10:50',2,'MAP TUT','CS72','CSE LAB4'),
-(NULL,@sec7b,'Wednesday','11:05','12:00',3,'SAN','CSE734','ESB 223'),
-(NULL,@sec7b,'Wednesday','12:00','12:55',4,'CD','CS71','ESB 223'),
-(NULL,@sec7b,'Wednesday','13:45','14:40',5,'OE',NULL,'ESB 223'),
-(NULL,@sec7b,'Wednesday','14:40','15:35',6,'SKILL ENHANCEMENT LAB','CSL75','CSE LAB3'),
-(NULL,@sec7b,'Wednesday','15:35','16:30',7,'SKILL ENHANCEMENT LAB','CSL75','CSE LAB3');
-
--- Thursday
-INSERT INTO timetable VALUES
-(NULL,@sec7b,'Thursday','09:00','09:55',1,'CD LAB','CSL74','PG LAB 1&2'),
-(NULL,@sec7b,'Thursday','09:55','10:50',2,'CD LAB','CSL74','PG LAB 1&2'),
-(NULL,@sec7b,'Thursday','11:05','12:00',3,'SAN','CSE734','ESB 223'),
-(NULL,@sec7b,'Thursday','12:00','12:55',4,'MAP','CS72','ESB 223'),
-(NULL,@sec7b,'Thursday','13:45','14:40',5,'INDUSTRY TALK',NULL,'ESB 223'),
-(NULL,@sec7b,'Thursday','14:40','15:35',6,'INDUSTRY TALK',NULL,'ESB 223'),
-(NULL,@sec7b,'Thursday','15:35','16:30',7,'INDUSTRY TALK',NULL,'ESB 223');
